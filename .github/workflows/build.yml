@@ -1,0 +1,33 @@
+name: Build Soundnest APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract ZIP
+        run: unzip -o Soundnest-1.4-Local-Backend.zip -d source
+
+      - name: Build APK
+        run: |
+          WRAPPER=$(find source -type f -name gradlew -print -quit)
+          cd "$(dirname "$WRAPPER")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Soundnest-APK
+          path: source/**/build/outputs/apk/debug/*.apk
